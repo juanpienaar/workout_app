@@ -942,12 +942,13 @@ RULES:
 
     response = client.messages.create(
         model=model_info["id"],
-        max_tokens=8000,
+        max_tokens=16000,  # includes room for a Claude 5+ model's thinking
         system=system_prompt,
         messages=[{"role": "user", "content": user_prompt}]
     )
 
-    transformed_csv = response.content[0].text.strip()
+    # a Claude 5+ reply can start with thinking blocks: read the text blocks
+    transformed_csv = "".join(b.text for b in response.content if getattr(b, "type", "") == "text").strip()
 
     # Track costs
     input_tokens = response.usage.input_tokens

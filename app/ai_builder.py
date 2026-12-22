@@ -20,16 +20,16 @@ MODELS = {
         "output_per_m": 4.00,
     },
     "sonnet": {
-        "id": "claude-sonnet-4-5-20250929",
+        "id": "claude-sonnet-5-6",
         "label": "Sonnet — Balanced (recommended)",
-        "input_per_m": 3.00,
-        "output_per_m": 15.00,
+        "input_per_m": 2.00,
+        "output_per_m": 10.00,
     },
     "opus": {
-        "id": "claude-opus-4-5-20251101",
+        "id": "claude-opus-5-6",
         "label": "Opus — Most capable",
-        "input_per_m": 15.00,
-        "output_per_m": 75.00,
+        "input_per_m": 4.00,
+        "output_per_m": 20.00,
     },
 }
 
@@ -591,7 +591,7 @@ def call_claude(prompt: str, model_key: str = "sonnet") -> tuple[Optional[str], 
     output_tokens = 0
     with client.messages.stream(
         model=model_info["id"],
-        max_tokens=32000,
+        max_tokens=48000,  # includes room for a Claude 5+ model's thinking
         system=PROGRAM_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": prompt}],
     ) as stream:
@@ -773,7 +773,7 @@ Apply the changes to these weeks and return them as {{"weeks": [...]}} with all 
     response_text = ""
     with client.messages.stream(
         model=model_info["id"],
-        max_tokens=32000,
+        max_tokens=48000,  # includes room for a Claude 5+ model's thinking
         system=MODIFY_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_prompt}],
     ) as stream:
