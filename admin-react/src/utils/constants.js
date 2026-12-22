@@ -93,8 +93,8 @@ export const ALL_MUSCLES = [
 
 export const MODEL_COSTS = {
   haiku: { name: 'Haiku', desc: 'Fast & cheap', input: 0.80, output: 4.00, model: 'claude-haiku-4-5-20251001' },
-  sonnet: { name: 'Sonnet', desc: 'Balanced', input: 3.00, output: 15.00, model: 'claude-sonnet-4-5-20250929' },
-  opus: { name: 'Opus', desc: 'Highest quality', input: 15.00, output: 75.00, model: 'claude-opus-4-6' },
+  sonnet: { name: 'Sonnet', desc: 'Balanced', input: 2.00, output: 10.00, model: 'claude-sonnet-5-6' },
+  opus: { name: 'Opus', desc: 'Highest quality', input: 4.00, output: 20.00, model: 'claude-opus-5-6' },
 }
 
 export const PROGRAM_TYPES = [

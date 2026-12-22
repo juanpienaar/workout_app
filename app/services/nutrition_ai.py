@@ -20,11 +20,12 @@ def _call_claude_sync(prompt: str, max_tokens: int = 2048) -> str:
         logger.error("ANTHROPIC_API_KEY is not set!")
         raise ValueError("ANTHROPIC_API_KEY not configured")
 
-    logger.info(f"Calling Claude API: model=claude-sonnet-4-20250514, max_tokens={max_tokens}, prompt_len={len(prompt)}")
+    logger.info(f"Calling Claude API: model=claude-sonnet-5-6, max_tokens={max_tokens}, prompt_len={len(prompt)}")
 
     body = json.dumps({
-        "model": "claude-sonnet-4-20250514",
-        "max_tokens": max_tokens,
+        "model": "claude-sonnet-5-6",
+        "max_tokens": max_tokens + 4000,  # Claude 5+ always thinks first; the thinking counts towards this
+        "output_config": {"effort": "low"},
         "messages": [{"role": "user", "content": prompt}],
     }).encode()
 
@@ -54,7 +55,7 @@ def _call_claude_sync(prompt: str, max_tokens: int = 2048) -> str:
 
     stop_reason = data.get("stop_reason", "unknown")
     usage = data.get("usage", {})
-    text = data.get("content", [{}])[0].get("text", "")
+    text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
 
     logger.info(
         f"Claude API response: stop_reason={stop_reason}, "
@@ -88,7 +89,7 @@ def _log_cost(response_data: dict):
         input_tokens = usage.get("input_tokens", 0)
         output_tokens = usage.get("output_tokens", 0)
         # Approximate cost: Sonnet pricing
-        cost = (input_tokens * 3 / 1_000_000) + (output_tokens * 15 / 1_000_000)
+        cost = (input_tokens * 2 / 1_000_000) + (output_tokens * 10 / 1_000_000)
 
         costs = []
         if config.API_COSTS_FILE.exists():

@@ -241,8 +241,9 @@ Return ONLY the JSON array, no other text."""
 
     try:
         body = json.dumps({
-            "model": "claude-sonnet-4-20250514",
-            "max_tokens": 1024,
+            "model": "claude-sonnet-5-6",
+            "max_tokens": 1024 + 4000,  # Claude 5+ always thinks first; the thinking counts towards this
+            "output_config": {"effort": "low"},
             "messages": [{"role": "user", "content": prompt}],
         }).encode()
 
@@ -258,7 +259,7 @@ Return ONLY the JSON array, no other text."""
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode())
 
-        text = data.get("content", [{}])[0].get("text", "")
+        text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         # Extract JSON from response
         text = text.strip()
         if text.startswith("```"):
@@ -317,8 +318,9 @@ Be as accurate as possible with portion estimation. Return ONLY the JSON array."
 
     try:
         body = json.dumps({
-            "model": "claude-sonnet-4-20250514",
-            "max_tokens": 1024,
+            "model": "claude-sonnet-5-6",
+            "max_tokens": 1024 + 4000,  # Claude 5+ always thinks first; the thinking counts towards this
+            "output_config": {"effort": "low"},
             "messages": [{
                 "role": "user",
                 "content": [
@@ -340,7 +342,7 @@ Be as accurate as possible with portion estimation. Return ONLY the JSON array."
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode())
 
-        text = data.get("content", [{}])[0].get("text", "")
+        text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         text = text.strip()
         if text.startswith("```"):
             text = text.split("\n", 1)[1] if "\n" in text else text[3:]
